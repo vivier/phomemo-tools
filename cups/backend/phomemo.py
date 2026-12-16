@@ -4,6 +4,7 @@ import sys
 import os
 import subprocess
 import time
+import errno
 import dbus
 import socket
 from urllib.parse import quote
@@ -139,10 +140,25 @@ def is_m04_queue():
 
 m04 = is_m04_queue()
 
+# Only one RFCOMM connection can exist per (device, channel): if another job
+# (or blueman, or a print still being sent) holds it, connect() fails with
+# EBUSY. Wait for the channel to be released instead of failing the job.
+def connect_rfcomm(addr, channel, attempts=20, delay=1.5):
+    for attempt in range(1, attempts + 1):
+        sock = socket.socket(socket.AF_BLUETOOTH, proto=socket.BTPROTO_RFCOMM)
+        try:
+            sock.connect((addr, channel))
+            return sock
+        except OSError as e:
+            sock.close()
+            if e.errno != errno.EBUSY or attempt == attempts:
+                raise
+            print('DEBUG: bluetooth channel busy, retrying in %.1fs (%d/%d)' % (delay, attempt, attempts))
+            time.sleep(delay)
+
 try:
     print('STATE: +connecting-to-device')
-    sock = socket.socket(socket.AF_BLUETOOTH, proto=socket.BTPROTO_RFCOMM)
-    sock.connect((bdaddr, 1))
+    sock = connect_rfcomm(bdaddr, 1)
     print('STATE: +sending-data')
     # The M04 has a small Bluetooth receive buffer and does not apply back
     # pressure: a large burst overruns it and the tail (including the final feed)
