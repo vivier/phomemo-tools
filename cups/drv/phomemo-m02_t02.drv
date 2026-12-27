@@ -59,7 +59,7 @@ MediaSize "w50h150"
 
 VariablePaperSize Yes
 MinSize 0.00 0.00
-MaxSize 0.00 0.00
+MaxSize 57mm 300mm
 
 Option "FeedLines/Feed Lines for Tearing" PickOne DocumentSetup 20.0
 Attribute CustomFeedLines True "<</AdvanceDistance 3 -1 roll>>setpagedevice"
