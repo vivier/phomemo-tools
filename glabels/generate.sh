@@ -1,4 +1,4 @@
-#! /bin/bash
+#! /usr/bin/env bash
 
 echo '<?xml version="1.0"?>'
 echo '<Glabels-templates xmlns="http://glabels.org/xmlns/3.0/">'
